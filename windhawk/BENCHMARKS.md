@@ -1,5 +1,40 @@
 # Pointer Afterimage Motion Blur — CPU benchmarks
 
+## 1.3 vs 1.2 (2027-01-02, 120 Hz)
+
+Same laptop, settings (the defaults) and method as 1.2 vs 1.1 below, each version running in Windhawk in turn. 1.2 is the
+average of two runs, 1.3 is one run right after them. CPU as % of all 12 logical CPUs.
+
+| Speed | Mod 1.2 | Mod 1.3 | explorer 1.2 | explorer 1.3 | dwm 1.2 | dwm 1.3 | Private RAM 1.2 | Private RAM 1.3 |
+|---|---|---|---|---|---|---|---|---|
+| Still | 0.00% | 0.00% | 0.59% | 0.65% | 0.28% | 0.54% | 1.9 MB | 2.0 MB |
+| 5 cm/s | 0.12% | 0.17% | 0.74% | 1.04% | 1.00% | 1.11% | 1.9 MB | 2.0 MB |
+| 15 cm/s | 0.10% | 0.09% | 0.62% | 0.72% | 0.67% | 0.94% | 1.9 MB | 2.0 MB |
+| 25 cm/s | 1.08% | 0.89% | 0.83% | 0.69% | 2.15% | 2.49% | 8.0 MB | 8.0 MB |
+| 40 cm/s | 0.86% | 0.85% | 0.95% | 0.69% | 2.54% | 2.96% | 8.0 MB | 8.0 MB |
+| 60 cm/s | 1.02% | 0.69% | 0.90% | 0.87% | 2.93% | 2.57% | 8.0 MB | 8.0 MB |
+| 80 cm/s | 0.82% | 0.95% | 0.69% | 0.78% | 2.72% | 2.58% | 8.0 MB | 8.0 MB |
+
+- No real difference: a few tenths either way is run-to-run noise. 1.3 changes how the pointer is hidden, not how the
+  blur is drawn.
+- Memory and handles stayed flat over 60 quick swipes (1.94 MB private at rest, 155 handles).
+
+![1.3 vs 1.2](../assets/benchmark-1.3.png)
+
+Two earlier runs of 1.3 are left out of the comparison: explorer.exe was much quieter during them, even with the mouse
+still, so dwm.exe and explorer.exe read lower for reasons outside the mod. That copy of the mod had also been running for
+about an hour, and held 0.7 MB more than a freshly started one.
+
+| Speed | Mod 1.3 (run 1 / 2) | explorer (run 1 / 2) | dwm (run 1 / 2) | Private RAM |
+|---|---|---|---|---|
+| Still | 0.00% / 0.00% | 0.02% / 0.02% | 0.13% / 0.02% | 2.7 MB |
+| 5 cm/s | 0.07% / 0.13% | 0.04% / 0.13% | 0.66% / 0.47% | 2.7 MB |
+| 15 cm/s | 0.09% / 0.13% | 0.04% / 0.02% | 0.64% / 0.53% | 2.7 MB |
+| 25 cm/s | 0.65% / 0.89% | 0.20% / 0.20% | 1.11% / 1.61% | 8.7 MB |
+| 40 cm/s | 0.69% / 0.74% | 0.04% / 0.22% | 1.27% / 1.76% | 8.7 MB |
+| 60 cm/s | 0.63% / 0.78% | 0.11% / 0.28% | 1.59% / 1.72% | 8.7 MB |
+| 80 cm/s | 0.65% / 1.04% | 0.15% / 0.26% | 1.54% / 2.06% | 8.7 MB |
+
 ## 1.2 vs 1.1 (2026-11-06, 120 Hz)
 
 Each version running in Windhawk in turn, default settings (opacity 50, minimum blur speed 29 cm/s, trail 25 ms,
