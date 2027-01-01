@@ -1,0 +1,9 @@
+{
+  "uuid": "cursormotionblur@sidlikesgrapess.github.io",
+  "name": "CursorMotionBlur",
+  "description": "Work in progress, barely tested. A live motion blur for your mouse cursor, like the Windows app CursorMotionBlur. The blur is drawn by the shell itself, in the same frame as the cursor, above everything, with whatever cursor picture is showing. The settings are the Windows ones, in ~/.config/CursorMotionBlur/settings.ini.",
+  "shell-version": ["46", "47", "48", "49", "50", "51"],
+  "url": "https://github.com/sidlikesgrapess/CursorMotionBlur",
+  "version": 1,
+  "version-name": "2.2.0-beta.1"
+}
