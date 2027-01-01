@@ -10,7 +10,7 @@ If this pull request updates an existing mod, describe the changes inside the ch
 
 * Hiding the pointer no longer resets cursors set by other tools, such as Mouse Cursor Themes. The cursors in use are saved first and the same ones are put back; before, the Windows cursor scheme was reloaded. Based on intel1337's fix, with small additions.
 * Cursors changed by another tool are picked up the next time the mouse moves after a pause.
-* The blur now has the right size for pointers smaller than the normal size, and for large cursors that apps draw themselves.
+* The blur now has the right size for pointers smaller than the normal size (reported by david43434, also fixed by leandroribeir0 in their pull request), and for large cursors that apps draw themselves.
 * Animated cursors set by another tool are no longer hidden.
 * Shorter description, and a donation link.
 
