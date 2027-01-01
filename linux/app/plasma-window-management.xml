@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- KDE's window list: names, order and types as in the interface tables of KWayland 6.8. All events are here, because KWin sends some to
+     clients too old for them, which ends the connection if they aren't known. -->
+<protocol name="plasma_window_management">
+  <interface name="org_kde_plasma_window_management" version="21">
+    <enum name="state" bitfield="true">
+      <entry name="active" value="0x1"/>
+      <entry name="minimized" value="0x2"/>
+      <entry name="maximized" value="0x4"/>
+      <entry name="fullscreen" value="0x8"/>
+    </enum>
+    <request name="show_desktop"><arg name="a" type="uint"/></request>
+    <request name="get_window"><arg name="a" type="new_id" interface="org_kde_plasma_window"/><arg name="b" type="uint"/></request>
+    <event name="show_desktop_changed"><arg name="a" type="uint"/></event>
+    <event name="window"><arg name="a" type="uint"/></event>
+    <event name="stacking_order_changed" since="11"><arg name="a" type="array"/></event>
+    <request name="get_window_by_uuid" since="12"><arg name="a" type="new_id" interface="org_kde_plasma_window"/><arg name="b" type="string"/></request>
+    <event name="stacking_order_uuid_changed" since="12"><arg name="a" type="string"/></event>
+    <event name="window_with_uuid" since="13"><arg name="a" type="uint"/><arg name="b" type="string"/></event>
+    <request name="get_stacking_order" since="17"><arg name="a" type="new_id" interface="org_kde_plasma_stacking_order"/></request>
+    <event name="stacking_order_changed_2" since="17"/>
+  </interface>
+  <interface name="org_kde_plasma_window" version="21">
+    <request name="set_state"><arg name="a" type="uint"/><arg name="b" type="uint"/></request>
+    <request name="set_virtual_desktop"><arg name="a" type="uint"/></request>
+    <request name="set_minimized_geometry"><arg name="a" type="object" interface="wl_surface"/><arg name="b" type="uint"/><arg name="c" type="uint"/><arg name="d" type="uint"/><arg name="e" type="uint"/></request>
+    <request name="unset_minimized_geometry"><arg name="a" type="object" interface="wl_surface"/></request>
+    <request name="close"/>
+    <event name="title_changed"><arg name="a" type="string"/></event>
+    <event name="app_id_changed"><arg name="a" type="string"/></event>
+    <event name="state_changed"><arg name="a" type="uint"/></event>
+    <event name="virtual_desktop_changed"><arg name="a" type="int"/></event>
+    <event name="themed_icon_name_changed"><arg name="a" type="string"/></event>
+    <event name="unmapped"/>
+    <request name="request_move" since="3"/>
+    <request name="request_resize" since="3"/>
+    <request name="destroy" type="destructor" since="4"/>
+    <event name="initial_state" since="4"/>
+    <event name="parent_window" since="5"><arg name="a" type="object" interface="org_kde_plasma_window" allow-null="true"/></event>
+    <event name="geometry" since="6"><arg name="a" type="int"/><arg name="b" type="int"/><arg name="c" type="uint"/><arg name="d" type="uint"/></event>
+    <request name="get_icon" since="7"><arg name="a" type="fd"/></request>
+    <event name="icon_changed" since="7"/>
+    <request name="request_enter_virtual_desktop" since="8"><arg name="a" type="string"/></request>
+    <request name="request_enter_new_virtual_desktop" since="8"/>
+    <request name="request_leave_virtual_desktop" since="8"><arg name="a" type="string"/></request>
+    <event name="pid_changed" since="8"><arg name="a" type="uint"/></event>
+    <event name="virtual_desktop_entered" since="8"><arg name="a" type="string"/></event>
+    <event name="virtual_desktop_left" since="8"><arg name="a" type="string"/></event>
+    <event name="application_menu" since="10"><arg name="a" type="string"/><arg name="b" type="string"/></event>
+    <request name="request_enter_activity" since="14"><arg name="a" type="string"/></request>
+    <request name="request_leave_activity" since="14"><arg name="a" type="string"/></request>
+    <event name="activity_entered" since="14"><arg name="a" type="string"/></event>
+    <event name="activity_left" since="14"><arg name="a" type="string"/></event>
+    <request name="send_to_output" since="15"><arg name="a" type="object" interface="wl_output"/></request>
+    <event name="resource_name_changed" since="16"><arg name="a" type="string"/></event>
+    <event name="client_geometry" since="18"><arg name="a" type="int"/><arg name="b" type="int"/><arg name="c" type="uint"/><arg name="d" type="uint"/></event>
+    <event name="mapped" since="21"/>
+  </interface>
+  <interface name="org_kde_plasma_stacking_order" version="21">
+    <event name="window"><arg name="uuid" type="string"/></event>
+    <event name="done" type="destructor"/>
+  </interface>
+</protocol>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The part of COSMIC's protocol used here, version 2. Written without the original at hand, and tried with cosmic-comp 1.12:
+     the windows, their states and the numbers of the states are right; the events not used here are from memory. -->
+<protocol name="cosmic_toplevel_info_unstable_v1">
+  <interface name="zcosmic_toplevel_info_v1" version="2">
+    <event name="toplevel"><arg name="toplevel" type="new_id" interface="zcosmic_toplevel_handle_v1"/></event>
+    <request name="stop"/>
+    <event name="finished"/>
+    <request name="get_cosmic_toplevel" since="2">
+      <arg name="cosmic_toplevel" type="new_id" interface="zcosmic_toplevel_handle_v1"/>
+      <arg name="foreign_toplevel" type="object" interface="ext_foreign_toplevel_handle_v1"/>
+    </request>
+    <event name="done" since="2"/>
+  </interface>
+  <interface name="zcosmic_toplevel_handle_v1" version="2">
+    <enum name="state">
+      <entry name="maximized" value="0"/>
+      <entry name="minimized" value="1"/>
+      <entry name="activated" value="2"/>
+      <entry name="fullscreen" value="3"/>
+    </enum>
+    <request name="destroy" type="destructor"/>
+    <event name="closed"/>
+    <event name="done"/>
+    <event name="title"><arg name="title" type="string"/></event>
+    <event name="app_id"><arg name="app_id" type="string"/></event>
+    <event name="output_enter"><arg name="output" type="object" interface="wl_output"/></event>
+    <event name="output_leave"><arg name="output" type="object" interface="wl_output"/></event>
+    <event name="workspace_enter"><arg name="workspace" type="object"/></event>
+    <event name="workspace_leave"><arg name="workspace" type="object"/></event>
+    <event name="state"><arg name="state" type="array"/></event>
+    <event name="geometry" since="2">
+      <arg name="output" type="object" interface="wl_output"/>
+      <arg name="x" type="int"/><arg name="y" type="int"/><arg name="width" type="int"/><arg name="height" type="int"/>
+    </event>
+  </interface>
+</protocol>
