@@ -2,6 +2,8 @@
 
 A tiny, portable Windows tray app that adds a **live motion blur to your mouse cursor**, system-wide, like macOS.
 
+Also on **Linux**, as a work in progress: see [Linux (WIP)](#linux-wip).
+
 ![Demo: the cursor leaving a smooth blur trail that grows with speed, and the real cursor disappearing on very fast flicks](assets/demo.gif)
 
 
@@ -42,6 +44,18 @@ Settings live in `%APPDATA%\CursorMotionBlur\settings.ini`.
 Nothing at all while the mouse is still, about 1% of the CPU while it moves, about 2 MB of private memory, and 7-8 MB for short bursts while the blur is drawn. Below the minimum blur speed it stays almost idle ([numbers](BENCHMARKS.md)).
 
 ![CPU and memory of 2.1.0 and 2.0.0 at different speeds](assets/benchmark-app-2.1.png)
+
+## Linux (WIP)
+
+> **Work in progress: the Linux version is barely tested.** Only Hyprland with Intel graphics has been used on a real screen. KDE, Sway, COSMIC, the X11 desktops and GNOME were only run in hidden test sessions. AMD and NVIDIA graphics are untested. If something is off, please [open an issue](../../issues) with your desktop, distro and graphics card.
+
+Same settings and tray menu, for KDE Plasma 6, Hyprland, Sway, COSMIC, GNOME 46 to 51, and X11 desktops with a compositor (Cinnamon, Xfce, MATE).
+
+1. Get `CursorMotionBlur-<version>-linux-x86_64.tar.gz` from [Releases](../../releases) if there is one, unpack it and run `./install.sh`. Otherwise [build it yourself](linux/README.md#build).
+2. It lives in the tray (GNOME: the top bar; log out and in once first).
+3. **Ctrl+Alt+B** toggles it on GNOME and X11. Elsewhere bind `cursormotionblur --toggle` in your desktop's shortcut settings.
+
+Passwords, limits and what was tested where are in [linux/README.md](linux/README.md).
 
 ## Build
 
