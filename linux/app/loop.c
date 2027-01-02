@@ -73,7 +73,7 @@ static int Run(void)
 {
     CurState s = { 0 }, was = { 0 };
     int paused = 0, resting = 1, picture = 0, later = 0, dozing = 0;
-    int faint = 0;   // the blur went away in the middle of this fast movement: the cursor stays until it ends, or it would blink
+    int faint = 0;   // the blur became too faint to draw in this fast movement: the cursor stays until it ends, or it would blink
     int64_t looked = 0;
     while (!quit)
     {
@@ -163,7 +163,11 @@ static int Run(void)
                     Ov_Show();
                     shown = 1;
                 }
-                else if (!n && shown) { faint = e.hideWanted; Cur_Hide(0); Ov_Hide(); shown = 0; }
+                else if (!n && shown)
+                {
+                    faint = e.hideWanted && e.histN > 1 && e.lastMove == now;   // not for want of a path, as after a hiccup
+                    Cur_Hide(0); Ov_Hide(); shown = 0;
+                }
             }
         }
         // At rest as far as we can see, but the desktop can't tell: a look every 50 ms has to do.

@@ -45,7 +45,7 @@ export default class CursorMotionBlurExtension extends Extension {
         this._dead = false;
         this._undo = [];       // what takes the extension apart again
         this._undoHide = [];   // what brings the cursor back; empty while it shows
-        this._faint = false;   // the trail went away in the middle of this fast movement
+        this._faint = false;   // the trail became too faint to draw in this fast movement
         try {
             if (Meta.is_wayland_compositor && !Meta.is_wayland_compositor()) {   // GNOME 50 has nothing else
                 // no error: it stays switched on, for the next Wayland session
@@ -393,9 +393,9 @@ export default class CursorMotionBlurExtension extends Extension {
             this._show(trail, p, mon);
         else
             this._clear();
-        // Never without its trail; the two change in the same frame. Once it had to come back for that, the cursor stays until the
-        // fast movement ends, or it would blink where the trail is almost too faint to draw.
-        this._faint = e.hideWanted && (this._faint || (!trail && this._undoHide.length > 0));
+        // Never without its trail; the two change in the same frame. Once the trail was too faint to draw (not just without a path,
+        // as after a hiccup), the cursor stays until the fast movement ends, or it would blink.
+        this._faint = e.hideWanted && (this._faint || (!trail && this._undoHide.length > 0 && e.hist.length > 1 && e.lastMove === now));
         if (e.hideWanted && trail && !this._faint)
             this._hideCursor();
         else
