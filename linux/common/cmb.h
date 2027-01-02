@@ -14,7 +14,7 @@
 #include <xkbcommon/xkbcommon-keysyms.h>
 
 #define CMB_NAME    "CursorMotionBlur"
-#define CMB_VERSION "2.2.0"
+#define CMB_VERSION "2.1.0"
 #define CMB_TITLE   CMB_NAME " v" CMB_VERSION
 #define CMB_REPO    "sidlikesgrapess/CursorMotionBlur"
 #define CMB_APP_ID  "io.github.sidlikesgrapess.CursorMotionBlur"   // the settings window's app id (Wayland class)
