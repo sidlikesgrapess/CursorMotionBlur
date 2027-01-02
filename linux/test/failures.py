@@ -1,10 +1,10 @@
 # What happens when things die, in a hidden Hyprland:
 #   python3 failures.py tray      the tray starts the engine again, gives up on a crash loop, and takes the engine with it
 #   python3 failures.py lost      the desktop goes away: the tray waits for it, but not for ever
-#   python3 failures.py flick     how soon a short flick hides the cursor
+#   python3 failures.py flick     how soon a short flick hides the cursor, and that the blur is on screen before it goes
 #   python3 failures.py lock      on the lock screen the cursor must stay visible
 #   python3 failures.py kills     200 engines killed at random moments while drawing: nothing may be left behind
-import json, os, random, shutil, signal, subprocess, sys, time
+import json, os, random, re, shutil, signal, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from env import Env, HERE, ROOT, bus_config
 
@@ -172,6 +172,25 @@ def lock(e, env):
         check(hidden_for(log), "unlocked: hidden again"); p.terminate(); p.wait(2)
 
 
+def without_blur(log):   # times the cursor was hidden and the desktop had not taken a frame of the blur yet, or no longer had one; and times hidden at all
+    clear = blur = None; asked, waiting = set(), set(); picture = up = taken = hidden = False; bad = n = 0
+    for l in open(log):
+        new = lambda what: (lambda m: m and m[1])(re.search(what, l))
+        if x := new(r"create_buffer\(new id wl_buffer#(\d+), 0, 1, 1, 4, "): clear = x
+        elif x := new(r"get_subsurface\(new id wl_subsurface#\d+, wl_surface#(\d+), "): blur, up = x, False; asked.clear()
+        elif x := new(rf"-> wl_surface#{blur}\.frame\(new id wl_callback#(\d+)"): asked.add(x)
+        elif x := new(rf"-> wl_surface#{blur}\.attach\(wl_buffer#(\d+)"): picture = x != clear
+        elif new(rf"-> wl_surface#({blur})\.(?:commit|destroy)\("):
+            if not picture or "destroy" in l:
+                up = taken = False; waiting.clear(); bad += hidden
+            else:
+                up = True; waiting |= asked
+            asked.clear()
+        elif x := new(r"wl_callback#(\d+)\.done\("): taken |= up and x in waiting; waiting.discard(x)
+        elif re.match(r"[01]@", l): hidden = l[0] == "1"; n += hidden; bad += hidden and not taken
+    return bad, n
+
+
 def flick(e, env):
     log = os.path.join(e.dir, "hide.log")
     env = dict(env, CMB_FAKE_LOG=log)
@@ -190,6 +209,19 @@ def flick(e, env):
             print(f"     {secs * 1000:.0f} ms flick {name}: hidden {len(start)} of 6, after {sum(start) / max(1, len(start)):.0f} ms, for {sum(hid) / max(1, len(hid)):.0f} ms")
             enough = secs >= (0.12 if e.desktop == "cosmic" else 0.06)   # nested, COSMIC's frames take twice as long to be confirmed
             check(not enough or len(start) == 6, "every one hides the cursor" if enough else "(too short to count on)")
+    p.terminate(); p.wait(2)
+
+    both = os.path.join(e.dir, "both.log")   # what the engine says to the desktop and when it hides the cursor, in one file
+    p = subprocess.Popen([os.path.join(ROOT, "build", "engine-fake")], env=dict(env, CMB_FAKE_LOG=both, WAYLAND_DEBUG="1"), stderr=open(both, "a")); time.sleep(0.4)
+    move = lambda speed, secs: subprocess.run([os.path.join(HERE, "vpointer"), "960", "540", "300", str(speed), str(secs)], env=env, stdout=subprocess.DEVNULL)
+    for pause in [2.4] * 3 + [0.3] * 12 + [0.05] * 6:   # a new surface each time; the same one; the blur of the last one just gone
+        time.sleep(pause); move(4500, 0.12)
+    time.sleep(0.3); bad, n = without_blur(both)
+    check(n >= 15 and not bad, f"never hidden before the blur is on screen ({bad} of {n} times)")
+    e.write_settings({"TrailOpacity": 1}); time.sleep(0.2); move(3000, 0.5); time.sleep(0.2); more = without_blur(both)[1] - n
+    check(not more, f"a blur too faint to draw anything: the cursor stays ({more} times hidden)")
+    move(4500, 2); time.sleep(0.2); more = without_blur(both)[1] - n - more   # here only some frames have something to draw
+    check(more <= 1, f"almost too faint: it does not blink ({more} times hidden)"); e.write_settings({})
     p.terminate(); p.wait(2)
 
 

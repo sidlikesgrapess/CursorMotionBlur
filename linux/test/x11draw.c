@@ -1,5 +1,6 @@
 // The blur's way to the screen on X11, with a path and times of our own: the cursor's picture is read right, and what is on the
 // screen is what the engine and the renderer make of it. Needs "x11tool comp" and "x11tool cursor pattern"; started by x11.py.
+//   x11draw [SIZE]   with "x11tool cursor FF00FF SIZE SIZE 4 3" instead
 #include "../app/app.h"
 #include "x11pattern.h"
 #include <X11/Xlib.h>
@@ -10,8 +11,9 @@ void Alive(int ms) { (void)ms; }   // loop.c isn't here
 static int fails;
 static void Check(int ok, const char *what, long n) { fails += !ok; printf("%s %s (%ld)\n", ok ? "ok  " : "FAIL", what, n); }
 
-int main(void)
+int main(int argc, char **argv)
 {
+    int size = argc > 1 ? atoi(argv[1]) : 0, w = size ? size : 37, h = size ? size : 28;
     char err[200] = "";
     CmbSettings set = CMB_DEFAULTS;
     CurState s;
@@ -23,8 +25,8 @@ int main(void)
     for (int i = 0; i < 50 && !sp; i++) { Cur_Poll(&s); if (s.visible) sp = Cur_Picture(&s, 1); Ov_Wait(20, &none, 0); }
     if (!sp) { printf("FAIL no picture\n"); return 1; }
     long wrong = 0;
-    for (int y = 0; y < sp->h; y++) for (int x = 0; x < sp->w; x++) wrong += sp->px[y * sp->w + x] != PATTERN(x + 3, y + 2);
-    Check(sp->w == 37 && sp->h == 28 && sp->hx == 4 && sp->hy == 3 && !wrong, "the picture, its size and hotspot; wrong pixels", wrong);
+    for (int y = 0; y < sp->h; y++) for (int x = 0; x < sp->w; x++) wrong += sp->px[y * sp->w + x] != (size ? 0xFFFF00FF : PATTERN(x + 3, y + 2));
+    Check(sp->w == w && sp->h == h && sp->hx == 4 && sp->hy == 3 && !wrong, "the picture, its size and hotspot; wrong pixels", wrong);
 
     Display *d = XOpenDisplay(NULL);
     int W = s.modeW, H = s.modeH, shows = 0;
@@ -89,7 +91,7 @@ int main(void)
         }
         Ov_Hide();
     }
-    Check(shows > 20 && drawn > 50000, "frames shown", shows);
+    Check(shows > 20 && drawn > 50000L * w / 37, "frames shown", shows);
     Check(!off, "36 screens as the engine and the renderer make them, over grey; channels off by more than 1", off);
     printf("     largest difference: %ld; %ld screens were late\n", most, late);
     Ov_Trim();

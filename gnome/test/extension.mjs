@@ -71,6 +71,22 @@ for (const v of VERSIONS) {
     pass(200);
     on('... and rest', idle());
 
+    // a trail too faint to draw anything: the cursor stays
+    start(v, {settings: 'TrailOpacity=1\n'});
+    flick(12, 30);
+    on('no trail to see: the cursor is not hidden', shell.ext._engine.hideWanted && !trail() && visible());
+    // ... and where only some frames have something to draw, it goes once at most
+    const looks = [];
+    for (let i = 0; i < 24; i++) {
+        flick(1, i % 8 < 4 ? 30 : 60);
+        looks.push([trail(), visible()]);
+    }
+    const turns = k => looks.filter((x, i) => i && x[k] !== looks[i - 1][k]).length;
+    on('a trail almost too faint: the cursor does not blink', turns(0) > 4 && turns(1) <= 2, `trail ${turns(0)}, cursor ${turns(1)}`);
+    pass(300);
+    flick(12, 90);
+    on('... and the next fast movement hides it again', trail() && !visible());
+
     // the screen goes dark while the cursor is hidden: no more frames
     start(v);
     flick(12, 60);
@@ -264,6 +280,8 @@ const svg = {'/usr/share/icons/T/cursors_scalable/default/metadata.json': 1};
 for (const [name, v, scale, w, trackerScale, want, theme] of [
     ['theme cursor at 200%, GNOME 46', 46, 2, 48, 0.5, 48], ['theme cursor at 200%, GNOME 51', 51, 2, 48, 1, 48], ['app cursor at 200%, one pixel per unit', 51, 2, 24, 1, 48],
     ['app cursor at 200%, two pixels per unit', 51, 2, 64, 0.5, 64], ['theme cursor at 150%', 51, 1.5, 48, 1, 36], ['theme cursor with a margin', 51, 1, 32, 1, 32],
+    ['app cursor of 16 px', 51, 1, 16, 1, 16], ['the same in GNOME 46', 46, 1, 16, 1, 16], ['app cursor of 256 px', 51, 1, 256, 1, 256], ['app cursor of 16 px at 200%', 51, 2, 16, 1, 32],
+    ['theme cursor of size 16', 51, 1, 16, 1, 16, {...classic, size: 16}], ['app cursor of 16 px beside a classic theme', 51, 1, 16, 1, 16, classic],
     ['classic theme without the right size, inherited', 48, 2, 72, 1, 64, classic], ['the same in GNOME 46, which draws it as it is', 46, 1, 72, 1, 72, classic],
     ['scalable theme at 125%', 51, 1.25, 40, 1, 40, svg], ['an app\'s own scale 1 picture there, at 200%', 51, 2, 24, 1, 48, svg],
     ['an app\'s own scale 1 picture, classic theme at 200%', 49, 2, 30, 1, 60, classic],

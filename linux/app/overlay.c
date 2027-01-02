@@ -50,6 +50,7 @@ static int logicalW, logicalH, configured, shown;
 static Slot slots[3], *drawingTo;
 static Box place;                   // of drawingTo, in the output's pixels
 static struct wl_callback *frames[3];   // shown, and not taken by the desktop yet
+static struct wl_callback *first;   // the first frame of a blur, until the desktop has taken it
 static int64_t shownAt, waitFrom;   // waitFrom: since when frames are waiting to be taken
 static struct wl_callback *ping;    // a frame of the empty surface, to find out whether the desktop shows it
 static int64_t takenAt, seenAt;     // the last frame taken; the last one that came soon after another
@@ -281,7 +282,8 @@ void Ov_Trim(void)
     if (!layer) return;
     for (int i = 0; i < 3; i++) if (frames[i]) { wl_callback_destroy(frames[i]); frames[i] = NULL; }
     if (ping) wl_callback_destroy(ping);
-    ping = NULL;
+    if (first) wl_callback_destroy(first);
+    ping = first = NULL;
     wp_viewport_destroy(blurView);
     wp_viewport_destroy(baseView);
     wl_subsurface_destroy(sub);
@@ -344,6 +346,7 @@ void Ov_Show(void)
     if (!configured || !drawingTo) return;
     double sx = (double)on->w / logicalW, sy = (double)on->h / logicalH;
     drawingTo->busy = 1;
+    if (!shown) { first = wl_surface_frame(blur); wl_callback_add_listener(first, &frameL, &first); }
     int x = (int)lround(place.x / sx), y = (int)lround(place.y / sy);
     Put(drawingTo->buf, x, y, (int)lround((place.x + place.w) / sx) - x, (int)lround((place.y + place.h) / sy) - y);
     drawingTo = NULL;
@@ -355,6 +358,8 @@ void Ov_Hide(void)
 {
     if (!shown) return;
     shown = 0;
+    if (first) wl_callback_destroy(first);
+    first = NULL;
     if (configured) Put(clear, 0, 0, 1, 1);
 }
 
@@ -365,6 +370,8 @@ int Ov_FrameDue(void)
     for (int i = 0; i < 3; i++) n += frames[i] != NULL;
     return n < 3 || Now() - shownAt > 50;
 }
+
+int Ov_Seen(void) { return shown && !first; }
 
 void Ov_Forget(void) { seenAt = takenAt = 0; }
 

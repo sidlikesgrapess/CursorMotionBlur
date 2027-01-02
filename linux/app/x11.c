@@ -375,8 +375,7 @@ int Cur_Hide(int on)
 {
     if (covered) on = 0;
     if (on == hiding) return 1;
-    // Not before the blur is there, as on Windows; and picom may still be fading our window in, too faint to stand for the cursor.
-    if (on && (!shown || Now() - mapAt < 500)) return 0;
+    if (on && Now() - mapAt < 500) return 0;   // picom may still be fading our window in, too faint to stand for the cursor
     if (on) XFixesHideCursor(dpy, root); else XFixesShowCursor(dpy, root);
     XFlush(dpy);
     hiding = on;
@@ -599,6 +598,7 @@ void Ov_Hide(void)
 
 int Ov_FrameDue(void) { return 1; }   // the loop keeps to the screen's refresh
 int Ov_Unseen(void) { return 0; }
+int Ov_Seen(void) { return shown; }   // asked before the next one is drawn: the server has had that one for a refresh
 
 void Cur_Close(void)
 {

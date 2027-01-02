@@ -87,6 +87,7 @@ int  Ov_FrameDue(void);                     // the last frame has been taken: ti
 double Ov_PxPerCm(const char *output);      // for CurState
 int  Ov_Unseen(void);                       // frames aren't taken, or not known to be yet: a locked or dark screen
 void Ov_Forget(void);                       // ...as far as is known: wait for new frames before trusting it
+int  Ov_Seen(void);                         // the blur is on screen: a frame of it was taken since it was last hidden
 void Ov_Hide(void);
 void Ov_Trim(void);                         // take the surface away and free the memory
 int  Ov_Up(void);                           // there is a surface

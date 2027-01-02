@@ -51,7 +51,7 @@ Nothing at all while the mouse is still, about 1% of the CPU while it moves, abo
 
 Same settings and tray menu, for KDE Plasma 6, Hyprland, Sway, COSMIC, GNOME 46 to 51, and X11 desktops with a compositor (Cinnamon, Xfce, MATE).
 
-1. Get `CursorMotionBlur-<version>-linux-x86_64.tar.gz` from [Releases](../../releases) if there is one, unpack it and run `./install.sh`. Otherwise [build it yourself](linux/README.md#build).
+1. Get `CursorMotionBlur-<version>-linux-x86_64.tar.gz` from [Releases](../../releases), unpack it and run `./install.sh`. Or [build it yourself](linux/README.md#build).
 2. It lives in the tray (GNOME: the top bar; log out and in once first).
 3. **Ctrl+Alt+B** toggles it on GNOME and X11. Elsewhere bind `cursormotionblur --toggle` in your desktop's shortcut settings.
 

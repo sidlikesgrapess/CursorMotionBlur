@@ -97,11 +97,12 @@ class Session(X11):      # with a desktop window, a compositor and a cursor
 
 
 def draw(e):
-    e.pick("pattern")
-    m = e.move(300, 0.2, 30); m.stdout.readline(); time.sleep(0.3)
-    r = subprocess.run([os.path.join(ROOT, "build", "x11draw")], env=e.xenv(), capture_output=True, text=True, timeout=60)
-    print(r.stdout + r.stderr, end="")
-    check(r.returncode == 0, "drawn as the engine and the renderer say")
+    for size in (None, 16, 256):
+        e.pick(*((PINK, size, size, 4, 3) if size else ("pattern",)))
+        m = e.move(300, 0.2, 30); m.stdout.readline(); time.sleep(0.3)
+        r = subprocess.run([os.path.join(ROOT, "build", "x11draw")] + [str(size)] * bool(size), env=e.xenv(), capture_output=True, text=True, timeout=60)
+        print(r.stdout + r.stderr, end=""); m.kill(); m.wait()
+        check(r.returncode == 0, f"{f'a cursor of {size} px: ' if size else ''}drawn as the engine and the renderer say")
 
 
 def use(e):

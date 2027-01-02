@@ -3,7 +3,7 @@
 #include "../app/cursor.c"
 double Ov_PxPerCm(const char *output) { (void)output; return 0; }
 
-static uint32_t arrow[4096], text[4096], hand[4096], none[4096], now_[4096];
+static uint32_t arrow[4096], text[4096], hand[4096], tiny[4096], full[4096], none[4096], now_[4096];
 static int fails;
 #define CHECK(c, ...) do { int ok_ = (c); fails += !ok_; printf("%s ", ok_ ? "ok  " : "FAIL"); printf(__VA_ARGS__); printf("\n"); } while (0)
 
@@ -42,6 +42,7 @@ int main(int argc, char **argv)
     if (!exe || !mkdtemp(dir) || chdir(dir)) return 2;
     setenv("CMB_HELPER", exe, 1);
     rect(arrow, 0, 0, 12, 19, 0xffaaaaaa); rect(text, 4, 0, 8, 20, 0xffbbbbbb); rect(hand, 2, 0, 20, 24, 0xffcccccc);
+    rect(tiny, 0, 0, 16, 16, 0xffeeeeee); rect(full, 0, 0, 64, 64, 0xffeeeeee);
 
     fresh(); Cur_Picture(&s, 1); Cur_Hide(1); ms(20);
     CHECK(holds(1, none), "hidden"); Cur_Hide(0);
@@ -51,6 +52,13 @@ int main(int argc, char **argv)
     setvbuf(stdout, NULL, _IOLBF, 0);
     const Sprite *p = Cur_Picture(&s, 1);
     CHECK(p && p->w == 18 && p->h == 24, "a buffer used again: the new picture is seen");
+    for (int i = 0; i < 2; i++)
+    {
+        int px = i ? 64 : 16;
+        Cur_Idle(); put(1, i ? full : tiny); p = Cur_Picture(&s, 2);
+        CHECK(p && p->w == px && p->h == px && p->hx == 0 && p->hy == 0, "a cursor of %d px, whatever the cursor size and the scale: its picture is as large", px);
+    }
+    Cur_Idle(); put(1, hand); Cur_Picture(&s, 1);
     put(1, arrow); Cur_Hide(1); ms(20);
     CHECK(holds(1, none), "changed under us: all of it is hidden"); Cur_Hide(0);
     CHECK(holds(1, arrow), "and the right picture comes back");

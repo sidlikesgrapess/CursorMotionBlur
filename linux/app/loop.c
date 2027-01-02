@@ -73,6 +73,7 @@ static int Run(void)
 {
     CurState s = { 0 }, was = { 0 };
     int paused = 0, resting = 1, picture = 0, later = 0, dozing = 0;
+    int faint = 0;   // the blur went away in the middle of this fast movement: the cursor stays until it ends, or it would blink
     int64_t looked = 0;
     while (!quit)
     {
@@ -145,7 +146,9 @@ static int Run(void)
             if (e.moves > 1) usedLast = now;
             e.drawFailed = e.drawing && (!ready || Ov_Unseen());
             if (e.drawFailed) e.hideWanted = 0;   // never hide the cursor without its blur
-            Cur_Hide(e.hideWanted);
+            if (!e.hideWanted) faint = 0;
+            // Only once the desktop has taken a frame of the blur, or there would be a moment with neither. Asked again at every look.
+            Cur_Hide(e.hideWanted && !faint && Ov_Seen());
             Cur_Tick();
             if (Ov_FrameDue())
             {
@@ -160,7 +163,7 @@ static int Run(void)
                     Ov_Show();
                     shown = 1;
                 }
-                else if (!n && shown) { Ov_Hide(); shown = 0; }
+                else if (!n && shown) { faint = e.hideWanted; Cur_Hide(0); Ov_Hide(); shown = 0; }
             }
         }
         // At rest as far as we can see, but the desktop can't tell: a look every 50 ms has to do.
