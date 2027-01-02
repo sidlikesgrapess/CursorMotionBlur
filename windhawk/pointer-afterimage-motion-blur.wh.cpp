@@ -382,7 +382,7 @@ static DWORD WINAPI SampleThread(void*) {
             if (g_hideWanted.exchange(false)) SetEvent(g_hideChanged);
         } else {
             g_curVisible = true;
-            if (!g_blankActive) g_curHandle = ci.hCursor;   // keep the real cursor while it is hidden
+            g_curHandle = ci.hCursor;   // also while it is hidden: that swaps the pictures, the handles stay the same
             bool changed = g_histN == 0 || g_hist[g_histN - 1].x != ci.ptScreenPos.x ||
                            g_hist[g_histN - 1].y != ci.ptScreenPos.y;
 
@@ -514,6 +514,7 @@ static int g_nSprites, g_nextId;
 static struct { HCURSOR h; LONGLONG t; } g_empties[MAX_SPRITES];
 static int g_nEmpties;
 static Sprite* g_lastSprite;             // the last picture, for when one can't be taken
+static SRWLOCK g_swapLock = SRWLOCK_INIT;   // held while the system cursors are swapped, or a picture is taken
 
 // The standard cursors, with their names in the cursor scheme (HKCU\Control Panel\Cursors).
 static const struct { WORD id; PCWSTR name; } kStandardCursors[] = {
@@ -522,6 +523,14 @@ static const struct { WORD id; PCWSTR name; } kStandardCursors[] = {
     {32646, L"SizeAll"},  {32648, L"No"},       {32649, L"Hand"},     {32650, L"AppStarting"}, {32651, L"Help"},
     {32671, L"Pin"},      {32672, L"Person"},
 };
+
+static HCURSOR g_saved[ARRAYSIZE(kStandardCursors)];   // the cursors to put back after hiding (null: not swapped)
+
+static int StandardIndex(HCURSOR h) {   // in kStandardCursors, -1: an app's own cursor
+    for (int i = 0; i < (int)ARRAYSIZE(kStandardCursors); i++)
+        if (LoadCursorW(nullptr, MAKEINTRESOURCEW(kStandardCursors[i].id)) == h) return i;
+    return -1;
+}
 
 // A cursor's picture size and hotspot.
 static bool CursorInfo(HCURSOR h, int* w, int* ht, POINT* hot) {
@@ -596,14 +605,13 @@ static int StandardWidth() { return GetSystemMetricsForDpi(SM_CXCURSOR, GetDpiFo
 // Takes the cursor's picture. A standard cursor's is taken at the given size: when it has another one, it is loaded again
 // from the scheme, so a large pointer stays sharp - unless a tool has replaced it, then the scheme's is not the one on
 // screen. Any other cursor (an app's own, or a standard one that a tool has replaced by a larger one) is taken as it is.
-static Sprite* Grab(HCURSOR h, int size, bool* empty) {
+// standard: its index in kStandardCursors, or -1.
+static Sprite* Grab(HCURSOR h, int standard, int size, bool* empty) {
     *empty = false;
     if (size > 256) size = 256;
-    int w, ht, standard = -1;
+    int w, ht;
     POINT hot;
     if (!CursorInfo(h, &w, &ht, &hot)) return nullptr;
-    for (int i = 0; i < (int)ARRAYSIZE(kStandardCursors) && standard < 0; i++)
-        if (LoadCursorW(nullptr, MAKEINTRESOURCEW(kStandardCursors[i].id)) == h) standard = i;
     if (standard >= 0 && w != StandardWidth()) standard = -1;
     int full = w;
     HCURSOR small = nullptr;
@@ -663,14 +671,13 @@ static bool IsEmpty(HCURSOR h) {
 static Sprite* GetSprite(HCURSOR h, int size) {
     for (int i = 0; i < g_nSprites; i++)
         if (g_sprites[i].h == h && g_sprites[i].size == size) return g_sprites[i].sp;
-    if (IsEmpty(h)) return nullptr;
-    bool hiddenBefore = g_blankActive, empty;
-    Sprite* sp = Grab(h, size, &empty);
-    // Only a picture taken while the real cursor is showing: hiding replaces the content under the same handle.
-    if (hiddenBefore || g_blankActive) {
-        if (sp) FreeSprite(sp);
-        return nullptr;
-    }
+    if (!TryAcquireSRWLockExclusive(&g_swapLock)) return nullptr;   // being swapped right now: on the next frame then
+    // Hiding replaces the content under the same handle: the picture is taken from the saved cursor then.
+    int standard = StandardIndex(h);
+    HCURSOR saved = g_blankActive && standard >= 0 ? g_saved[standard] : nullptr;
+    bool empty = false;
+    Sprite* sp = saved || !IsEmpty(h) ? Grab(saved ? saved : h, standard, size, &empty) : nullptr;
+    ReleaseSRWLockExclusive(&g_swapLock);
     if (sp) {
         if (g_nSprites == MAX_SPRITES) FreeSprites();
         g_sprites[g_nSprites++] = {h, size, sp};
@@ -687,8 +694,6 @@ static Sprite* GetSprite(HCURSOR h, int size) {
 // The cursors swapped for an invisible one while the mouse is fast, in kStandardCursors: all but the busy ones, which are
 // animated.
 static bool Hides(int i) { return kStandardCursors[i].id != 32514 && kStandardCursors[i].id != 32650; }
-
-static HCURSOR g_saved[ARRAYSIZE(kStandardCursors)];   // the cursors to put back (null: not swapped)
 
 // How many frames a cursor's animation has (1: not animated).
 static DWORD FrameCount(HCURSOR h) {
@@ -779,6 +784,7 @@ static void BlankCursors(HCURSOR cur) {
         }
         return;
     }
+    AcquireSRWLockExclusive(&g_swapLock);
     SetBlank(true);
     for (int i = 0; i < (int)ARRAYSIZE(kStandardCursors); i++) {
         if (!g_saved[i]) continue;
@@ -788,10 +794,12 @@ static void BlankCursors(HCURSOR cur) {
         DestroyCursor(g_saved[i]);
         g_saved[i] = nullptr;
     }
+    ReleaseSRWLockExclusive(&g_swapLock);
 }
 
 static void UnblankCursors() {
     bool failed = false;
+    AcquireSRWLockExclusive(&g_swapLock);
     for (int i = 0; i < (int)ARRAYSIZE(kStandardCursors); i++) {
         if (!g_saved[i]) continue;
         // Another tool may have set its own meanwhile: then that one stays.
@@ -808,6 +816,7 @@ static void UnblankCursors() {
         ReloadCursors();
     }
     SetBlank(false);
+    ReleaseSRWLockExclusive(&g_swapLock);
 }
 
 static DWORD WINAPI HideThread(void*) {
@@ -816,8 +825,8 @@ static DWORD WINAPI HideThread(void*) {
         bool want = g_hideWanted;
         HCURSOR cur = g_curHandle;
         LeaveCriticalSection(&g_gate);
-        // Swap only once the blur of this cursor is on screen: from the invisible one its picture can't be taken. The render
-        // thread wakes this one then.
+        // Swap only once the blur of this cursor is on screen, so the pointer never disappears. The render thread wakes this
+        // one then.
         if (want && !g_blankActive && cur && g_pictureOf == cur) BlankCursors(cur);
         else if (!want && g_blankActive) UnblankCursors();
         else WaitForSingleObject(g_hideChanged, INFINITE);
@@ -1085,13 +1094,10 @@ static bool Render() {
     memcpy(pts, g_hist, np * sizeof(Sample));
     LeaveCriticalSection(&g_gate);
     if (!visible || np < 2 || !g_drawing) return Hide();
-    Sprite* sp = nullptr;
-    if (!g_blankActive) {   // while the real cursor is hidden, keep drawing the picture taken before
-        if (g_spritesStale.exchange(false)) FreeSprites();   // the cursor scheme, size or colour may have changed
-        if (IsEmpty(handle)) return Hide();   // the app hid its cursor: don't blur the previous one
-        sp = GetSprite(handle, picture);
-    }
-    bool taken = sp || g_blankActive;   // the picture is this cursor's, not the previous one's
+    if (!g_blankActive && g_spritesStale.exchange(false)) FreeSprites();   // the scheme, size or colour may have changed
+    Sprite* sp = GetSprite(handle, picture);
+    if (!sp && IsEmpty(handle)) return Hide();   // the app hid its cursor: don't blur the previous one
+    bool taken = sp;   // the picture is this cursor's, not the previous one's
     if (sp) g_lastSprite = sp;
     else sp = g_lastSprite;
     if (!sp) return Hide();
