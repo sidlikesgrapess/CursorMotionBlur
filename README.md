@@ -8,7 +8,7 @@ Also on **Linux**, as a work in progress: see [Linux (WIP)](#linux-wip).
 
 
 > # The blur CAN NOT show above the Start menu!!!!
-> **Start menu,nottification center etc. sit on a higher layer** I would have to get a signed cetificate (costs money) or use some hacky method to make this work. 1. Im lazy. 2. Its risky + I wouldnt trust a random guy on the internet just for a mouse effect  
+> **Start menu,notification center etc. sit on a higher layer** I would have to get a signed certificate (costs money) or use a hacky method to make this work. 1. Im lazy. 2. Its risky + a random windows update will break everything. It'll just be unreliable
 > Still want it? Use the **Pointer Afterimage Motion Blur** mod for [windhawk](https://windhawk.net/mods/pointer-afterimage-motion-blur) instead. It can draw above them. Don't run both at once, they fight over the cursors.
 
 
@@ -37,7 +37,7 @@ Settings live in `%APPDATA%\CursorMotionBlur\settings.ini`.
 ## Known limits
 
 - **No blur on top of Start, Search, notifications and other shell things.** The overlay is a normal window and Windows keeps those in a higher layer, so the blur goes underneath them. See the notice at the top.
-- **The blur lags a fram or two behind the pointer.** Windows draws the real pointer last, but any normal window shows up one or two refreshes later. At 30-45 cm/s the gap is about 1.5 pointer widths. That's why "hide when fast" exists.
+- **The blur lags a frame or two behind the pointer.** Windows draws the real pointer last, but any normal window shows up one or two refreshes later. At 30-45 cm/s the gap is about 1.5 pointer widths. That's why "hide when fast" exists.
 
 ## Stats
 
