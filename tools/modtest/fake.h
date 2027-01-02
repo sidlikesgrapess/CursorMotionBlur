@@ -10,7 +10,7 @@ extern "C" {
 extern volatile LONG g_fakeOn;          // nonzero: GetCursorInfo reports the made-up pointer
 extern volatile LONG g_fakeX, g_fakeY;
 extern volatile LONG g_fakeReads;       // how often the code under test looked at the cursor
-extern volatile LONG g_fakeBase;        // CursorBaseSize to report (0: the real one)
+extern volatile LONG g_fakeBase;        // CursorBaseSize to report (0: the real one, -1: a 0)
 extern volatile LONG g_baseReads;       // how often it read CursorBaseSize
 
 BOOL TestGetCursorInfo(PCURSORINFO ci);

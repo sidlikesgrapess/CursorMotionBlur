@@ -205,7 +205,7 @@ static LRESULT CALLBACK MainProc(HWND h, UINT msg, WPARAM wp, LPARAM lp)
         return 0;
     case WM_APP_PAUSED: paused = (BOOL)wp; ListenToMouse(); return 0;
     case WM_SETTINGCHANGE: case WM_DISPLAYCHANGE: Engine_DisplayChanged(); break;
-    case WM_ENDSESSION: Engine_RestoreCursors(); return 0;
+    case WM_ENDSESSION: if (wp) Engine_RestoreCursors(); return 0;   // wp 0: someone kept the session from ending
     case WM_DESTROY: DeregisterShellHookWindow(h); PostQuitMessage(0); return 0;
     default:
         if (msg == msgTaskbarCreated) Tray(NIM_ADD);   // Explorer restarted: put the icon back

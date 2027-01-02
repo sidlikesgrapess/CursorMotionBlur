@@ -199,6 +199,8 @@ BOOL R_Draw(const Sprite *sp, int sw, int sh, const Copy *c, int n, int x, int y
     return TRUE;
 }
 
+BOOL R_Visible(void) { return wnd && IsWindowVisible(wnd); }
+
 void R_Hide(void) { if (wnd) ShowWindow(wnd, SW_HIDE); visible = FALSE; }
 
 void R_Trim(void)

@@ -52,20 +52,22 @@ void Engine_Start(void);
 void Engine_Wake(void);                 // a mouse report arrived
 void Engine_Recheck(void);              // settings or the window in front changed: look at the front window now
 void Engine_Stop(void);                 // exit: stop the threads and put the real cursors back
-void Engine_RestoreCursors(void);       // put the real cursors back (Windows ending the session)
+void Engine_RestoreCursors(void);       // put the real cursors back and hide them no more (Windows ending the session)
 void Engine_CrashRestore(void);         // the same from the crash handler (leaves the crash-recovery flag set)
 void Engine_DisplayChanged(void);       // monitors, scaling or cursor scheme changed
 #define WM_APP_PAUSED (WM_APP + 2)      // engine -> main window: wParam = paused for a fullscreen app
 
 // ---- renderer (render.c), called only from the engine's render thread ----
-typedef struct { int w, h, hx, hy, id; UINT32 *px; } Sprite;   // cursor picture at its own size: premultiplied BGRA, hotspot
-typedef struct { int x, y; float a; } Copy;                     // one copy: top-left (relative to the frame box), opacity 0-1
+// a cursor picture: premultiplied BGRA, hotspot; own: the cursor's width if it has a size of its own, 0 for a standard one
+typedef struct { int w, h, hx, hy, id, own; UINT32 *px; } Sprite;
+typedef struct { int x, y; float a; } Copy;   // one copy: top-left (relative to the frame box), opacity 0-1
 
 #define MAX_COPIES 100      // the most copies spread along the trail in one frame
 #define COPY_BUF   612      // room for the copies of one frame: MAX_COPIES, plus one for each of the 511 segments of a full path
 
 // Draws n copies of sp, each resized to sw x sh, into the box (x, y, w, h) in screen pixels, and shows it; at: the pointer.
 BOOL R_Draw(const Sprite *sp, int sw, int sh, const Copy *c, int n, int x, int y, int w, int h, POINT at);   // FALSE: could not draw
+BOOL R_Visible(void);       // the overlay window is on screen
 void R_Hide(void);
 void R_Trim(void);          // idle for a while (overlay hidden): give back memory that can be rebuilt
 

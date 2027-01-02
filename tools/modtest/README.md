@@ -34,8 +34,11 @@ unchanged. `mod_target.cpp` and `app_target.c` connect the mod and the app to `h
 | `memory` | Private memory after idle. | Within 1 MB of the start. |
 | `exit` | The mod stops. | Explorer's window is hidden. |
 
-Not covered: hiding the cursor when fast (it would swap the machine's real cursors), administrator windows, fullscreen
-pause, several monitors.
+Not covered: when the cursor is hidden while moving fast (see `hidetest.c` below for the hiding itself), administrator
+windows, fullscreen pause, several monitors.
+
+`hidetest.c` is a program of its own for the app: it hides the machine's real system cursors and checks that the very same
+ones come back. Its compile command is at the top of the file. It reloads the cursor scheme at the end.
 
 ## By hand, before a release
 

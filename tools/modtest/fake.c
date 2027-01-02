@@ -23,7 +23,7 @@ LSTATUS TestRegGetValueW(HKEY key, LPCWSTR sub, LPCWSTR value, DWORD flags, LPDW
         LONG v = g_fakeBase;
         if (v)
         {
-            if (data) *(DWORD *)data = (DWORD)v;
+            if (data) *(DWORD *)data = v < 0 ? 0 : (DWORD)v;
             if (len) *len = sizeof(DWORD);
             if (type) *type = REG_DWORD;
             return ERROR_SUCCESS;
