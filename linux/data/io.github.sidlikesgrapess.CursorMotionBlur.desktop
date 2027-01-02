@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=CursorMotionBlur
+Comment=Motion blur for the mouse cursor
+Exec=cursormotionblur
+Icon=cursormotionblur
+Categories=Utility;
+StartupNotify=false

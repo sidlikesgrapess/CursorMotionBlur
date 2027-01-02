@@ -1,0 +1,26 @@
+# Builds CursorMotionBlur from a release tag.
+pkgname=cursormotionblur
+# needs the first release tag that has linux/ in it
+pkgver=2.2.0
+pkgrel=1
+pkgdesc="A live motion blur for the mouse cursor (WIP; tray app, GNOME Shell extension)"
+arch=('x86_64')
+url="https://github.com/sidlikesgrapess/CursorMotionBlur"
+license=('Unlicense')
+depends=('wayland' 'libx11' 'libxi' 'libxfixes' 'libxrandr' 'libxcomposite' 'libxext' 'libxcb' 'libdrm' 'systemd-libs' 'gtk4' 'libcap' 'curl')
+makedepends=('gcc' 'pkgconf' 'wayland-protocols' 'libxkbcommon')
+install="$pkgname.install"
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+    cd "CursorMotionBlur-$pkgver/linux"
+    make
+}
+
+package() {
+    cd "CursorMotionBlur-$pkgver/linux"
+    make DESTDIR="$pkgdir" PREFIX=/usr install
+    make -C ../gnome DEST="$pkgdir/usr/share/gnome-shell/extensions" install
+    install -Dm644 ../LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

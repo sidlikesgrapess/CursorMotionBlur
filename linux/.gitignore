@@ -1,0 +1,12 @@
+build/
+__pycache__/
+app/cursormotionblur
+app/cursormotionblur-settings
+test/reference
+test/vpointer
+test/cursorclient
+test/x11tool
+test/locker
+test/xdgv5.so
+test/upright.so
+test/idlev1.so

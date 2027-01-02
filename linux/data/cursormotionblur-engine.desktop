@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=CursorMotionBlur engine
+Comment=Lets KDE before 6.8 tell the engine about fullscreen windows
+Exec=/usr/bin/cursormotionblur-engine
+NoDisplay=true
+X-KDE-Wayland-Interfaces=org_kde_plasma_window_management

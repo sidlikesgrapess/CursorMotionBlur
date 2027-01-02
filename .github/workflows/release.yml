@@ -1,13 +1,15 @@
 name: release
 
-# Push a tag like v1.0.0 to build CursorMotionBlur.exe and attach it to a GitHub release.
+# Push a tag like v1.0.0 to build CursorMotionBlur.exe, the Linux tarball and the GNOME zip and attach them to one
+# GitHub release. A tag with a hyphen (v2.2.0-beta.1) is a pre-release. Pull requests only build and test.
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
+  pull_request:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -29,9 +31,65 @@ jobs:
         with:
           name: CursorMotionBlur
           path: dist/CursorMotionBlur.exe
-      - name: Publish release
+
+  linux:
+    runs-on: ubuntu-24.04   # the oldest we build on, so the binaries run on newer distros too
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-4-dev libdrm-dev libwayland-dev wayland-protocols libsystemd-dev libxkbcommon-dev \
+            libx11-dev libxi-dev libxfixes-dev libxrandr-dev libxcomposite-dev libxext-dev libxcb1-dev libxcb-present-dev dbus-daemon
+      - uses: actions/setup-node@v4   # the GNOME check needs a newer node than apt's
+        with:
+          node-version: 24
+      - name: Take the version from the tag   # the exe has its own in src/app.h
         if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          v=${GITHUB_REF_NAME#v}
+          sed -i "s/^#define CMB_VERSION .*/#define CMB_VERSION \"$v\"/" linux/common/cmb.h
+          sed -i "s/\"version-name\": .*/\"version-name\": \"$v\"/" gnome/cursormotionblur@*/metadata.json
+      - name: Build
+        run: |
+          make -C linux dist
+          make -C gnome zip
+      - name: Test   # only the tests that need no desktop and no GPU
+        run: |
+          make -C linux/test check
+          make -C gnome check
+      - name: Upload tarball
+        uses: actions/upload-artifact@v4
+        with:
+          name: CursorMotionBlur-linux
+          path: linux/dist/*.tar.gz
+          if-no-files-found: error
+      - name: Upload GNOME zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: CursorMotionBlur-gnome
+          path: gnome/dist/*.zip
+          if-no-files-found: error
+
+  publish:
+    needs: [build, linux]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/CursorMotionBlur.exe
+          files: dist/*
+          fail_on_unmatched_files: true
+          # the Windows app offers the "latest" release as an update, and a pre-release never counts as latest
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          body: |
+            **The Linux version is a work in progress (WIP) and barely tested.** Only Hyprland on Intel graphics was used on
+            a real screen, the others only in hidden test sessions. Please open an issue if something is off.
           generate_release_notes: true

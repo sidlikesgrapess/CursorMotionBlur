@@ -1,0 +1,8 @@
+post_install() {
+    # lets that small program read and hide the cursor's picture
+    setcap cap_sys_admin+ep usr/bin/cursormotionblur-cursor
+}
+
+post_upgrade() {
+    post_install
+}
