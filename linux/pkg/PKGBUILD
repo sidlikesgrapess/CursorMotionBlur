@@ -1,7 +1,7 @@
 # Builds CursorMotionBlur from a release tag.
 pkgname=cursormotionblur
 # needs the first release tag that has linux/ in it
-pkgver=2.2.0
+pkgver=2.1.0
 pkgrel=1
 pkgdesc="A live motion blur for the mouse cursor (WIP; tray app, GNOME Shell extension)"
 arch=('x86_64')
